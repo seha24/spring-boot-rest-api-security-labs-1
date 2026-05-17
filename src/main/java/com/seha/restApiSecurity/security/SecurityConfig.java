@@ -14,15 +14,34 @@ import javax.sql.DataSource;
 @Configuration
 public class SecurityConfig {
 
-    // add JDBC code, so that Spring Security framework be able to read the predefined user and authorities table schemas
+
+    // add JDBC code, so that Spring Security framework be able to read custom tables schemas
     @Bean
     public UserDetailsManager userDetailsManager(DataSource dataSource){
-       return new JdbcUserDetailsManager(dataSource);
+        JdbcUserDetailsManager jdbcUserDetailsManager = new JdbcUserDetailsManager(dataSource);
+
+        //query used by spring security framework to retrieve a user by username
+            //"select username,password,'true' as enabled from users where username = ?"
+        jdbcUserDetailsManager.setUsersByUsernameQuery("select user_id,pw,active from members where user_id = ?");
+
+        //query used by spring security framework to retrieve roles/authorities by username
+            //"select username,authority from authorities where username = ?"
+        jdbcUserDetailsManager.setAuthoritiesByUsernameQuery("select user_id,role from roles where user_id = ?");
+
+        return jdbcUserDetailsManager;
     }
 
 
 /*
+    // add JDBC code, so that Spring Security framework be able to read the predefined user and authorities tables schemas
+    @Bean
+    public UserDetailsManager userDetailsManager(DataSource dataSource){
+       return new JdbcUserDetailsManager(dataSource);
+    }
+*/
 
+
+/*
     //in memory authentication
     //add users, passwords and roles
     @Bean
